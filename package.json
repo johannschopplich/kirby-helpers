@@ -4,12 +4,13 @@
   "private": true,
   "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "format": "prettier \"scripts/**\" --write",
-    "release": "bumpp --all --execute \"node scripts/pre-release.mjs\" && composer update"
+    "release": "bumpp --all --execute \"node scripts/pre-release.mjs\" && composer update",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
   },
   "devDependencies": {
     "bumpp": "^12.3.0",
-    "prettier": "^3.10.1",
+    "oxfmt": "^0.80.0",
     "tinyexec": "^1.4.0"
   }
 }
