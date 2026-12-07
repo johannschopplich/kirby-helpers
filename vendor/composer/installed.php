@@ -1,8 +1,8 @@
 <?php return array(
     'root' => array(
         'name' => 'johannschopplich/kirby-helpers',
-        'pretty_version' => '7.3.1',
-        'version' => '7.3.1.0',
+        'pretty_version' => '7.4.0',
+        'version' => '7.4.0.0',
         'reference' => null,
         'type' => 'kirby-plugin',
         'install_path' => __DIR__ . '/../../',
@@ -29,8 +29,8 @@
             'dev_requirement' => false,
         ),
         'johannschopplich/kirby-helpers' => array(
-            'pretty_version' => '7.3.1',
-            'version' => '7.3.1.0',
+            'pretty_version' => '7.4.0',
+            'version' => '7.4.0.0',
             'reference' => null,
             'type' => 'kirby-plugin',
             'install_path' => __DIR__ . '/../../',
@@ -56,9 +56,9 @@
             'dev_requirement' => false,
         ),
         'symfony/polyfill-mbstring' => array(
-            'pretty_version' => 'v1.43.3',
-            'version' => '1.43.3.0',
-            'reference' => '122889ed24dc000165bcbfd77ec412f15cbdfc6a',
+            'pretty_version' => 'v1.44.1',
+            'version' => '1.44.1.0',
+            'reference' => '405fab322b57b5de45db8af1b1ef00d2190c8637',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/polyfill-mbstring',
             'aliases' => array(),

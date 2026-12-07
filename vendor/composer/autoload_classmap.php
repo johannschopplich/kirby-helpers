@@ -53,6 +53,7 @@ return array(
     'GrahamCampbell\\ResultType\\Result' => $vendorDir . '/graham-campbell/result-type/src/Result.php',
     'GrahamCampbell\\ResultType\\Success' => $vendorDir . '/graham-campbell/result-type/src/Success.php',
     'JohannSchopplich\\Helpers\\Env' => $baseDir . '/src/classes/Helpers/Env.php',
+    'JohannSchopplich\\Helpers\\PageLanguages' => $baseDir . '/src/classes/Helpers/PageLanguages.php',
     'JohannSchopplich\\Helpers\\PageMeta' => $baseDir . '/src/classes/Helpers/PageMeta.php',
     'JohannSchopplich\\Helpers\\Redirects' => $baseDir . '/src/classes/Helpers/Redirects.php',
     'JohannSchopplich\\Helpers\\SiteMeta' => $baseDir . '/src/classes/Helpers/SiteMeta.php',

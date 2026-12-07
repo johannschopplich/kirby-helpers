@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit279ac4b166a01345be630ad87ef59faf
+class ComposerStaticInit8ab07b8da9cb8da12388d80db7d2b51f
 {
     public static $files = array (
         '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
@@ -125,6 +125,7 @@ class ComposerStaticInit279ac4b166a01345be630ad87ef59faf
         'GrahamCampbell\\ResultType\\Result' => __DIR__ . '/..' . '/graham-campbell/result-type/src/Result.php',
         'GrahamCampbell\\ResultType\\Success' => __DIR__ . '/..' . '/graham-campbell/result-type/src/Success.php',
         'JohannSchopplich\\Helpers\\Env' => __DIR__ . '/../..' . '/src/classes/Helpers/Env.php',
+        'JohannSchopplich\\Helpers\\PageLanguages' => __DIR__ . '/../..' . '/src/classes/Helpers/PageLanguages.php',
         'JohannSchopplich\\Helpers\\PageMeta' => __DIR__ . '/../..' . '/src/classes/Helpers/PageMeta.php',
         'JohannSchopplich\\Helpers\\Redirects' => __DIR__ . '/../..' . '/src/classes/Helpers/Redirects.php',
         'JohannSchopplich\\Helpers\\SiteMeta' => __DIR__ . '/../..' . '/src/classes/Helpers/SiteMeta.php',
@@ -151,9 +152,9 @@ class ComposerStaticInit279ac4b166a01345be630ad87ef59faf
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit279ac4b166a01345be630ad87ef59faf::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit279ac4b166a01345be630ad87ef59faf::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit279ac4b166a01345be630ad87ef59faf::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit8ab07b8da9cb8da12388d80db7d2b51f::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit8ab07b8da9cb8da12388d80db7d2b51f::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit8ab07b8da9cb8da12388d80db7d2b51f::$classMap;
 
         }, null, ClassLoader::class);
     }
