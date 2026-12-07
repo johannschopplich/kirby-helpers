@@ -118,7 +118,6 @@ final class PageMeta
     {
         $tags = [];
         $robots = $this->get('robots');
-        $canonical = $this->get('canonical');
 
         if ($robots->isNotEmpty()) {
             $tags[] = Html::tag('meta', null, [
@@ -129,7 +128,7 @@ final class PageMeta
 
         $tags[] = Html::tag('link', null, [
             'rel' => 'canonical',
-            'href' => $canonical->or($this->contentUrl())->value(),
+            'href' => $this->canonicalUrl(),
         ]);
 
         return implode(PHP_EOL, $tags) . PHP_EOL;
@@ -138,10 +137,10 @@ final class PageMeta
     public function alternates(): string
     {
         $alternates = PageLanguages::alternates($this->page, $this->urlOptions());
-        $languageCode = $this->page->kirby()->languageCode();
+        $languageCode = $this->page->kirby()->languageCode() ?? '';
 
-        // A page in an excluded or untranslated language belongs to no language set of its own.
-        if ($languageCode === null || !isset($alternates[$languageCode])) {
+        // Only a page that is its own canonical joins its language set, which also leaves out an untranslated or excluded language.
+        if (($alternates[$languageCode] ?? null) !== $this->canonicalUrl()) {
             return '';
         }
 
@@ -292,6 +291,13 @@ final class PageMeta
             'title' => $this->page->site()->title(),
             'href' => Url::to('open-search.xml'),
         ]) . PHP_EOL;
+    }
+
+    private function canonicalUrl(): string
+    {
+        $canonical = $this->get('canonical');
+
+        return $canonical->isNotEmpty() ? Url::makeAbsolute($canonical->toString()) : $this->contentUrl();
     }
 
     private function contentLanguage(): Language

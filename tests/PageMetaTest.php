@@ -348,10 +348,20 @@ final class PageMetaTest extends TestCase
         $this->assertStringContainsString('href="https://example.com/test"', $html);
     }
 
-    #[Test]
-    public function robots_uses_a_custom_canonical(): void
+    /** @return array<string, array{0: string}> */
+    public static function customCanonicals(): array
     {
-        $html = $this->metaForTestPage(['canonical' => 'https://example.com/custom'])->robots();
+        return [
+            'absolute' => ['https://example.com/custom'],
+            'relative' => ['/custom'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('customCanonicals')]
+    public function robots_resolves_a_custom_canonical_against_the_site_url(string $canonical): void
+    {
+        $html = $this->metaForTestPage(['canonical' => $canonical])->robots();
 
         $this->assertStringContainsString('href="https://example.com/custom"', $html);
     }
@@ -465,6 +475,43 @@ final class PageMetaTest extends TestCase
     public function alternates_renders_nothing_on_a_single_language_site(): void
     {
         $this->assertSame('', $this->metaForTestPage([])->alternates());
+    }
+
+    #[Test]
+    public function alternates_renders_nothing_with_a_canonical_to_another_page(): void
+    {
+        $app = $this->multilangApp([
+            'options' => ['johannschopplich.helpers.meta.defaults' => ['canonical' => 'https://example.com/en/home']],
+        ]);
+
+        $this->assertSame('', (new PageMeta($app->page('about')))->alternates());
+    }
+
+    #[Test]
+    public function alternates_renders_x_default_with_a_relative_canonical_to_the_page_itself(): void
+    {
+        $app = $this->multilangApp([
+            'options' => ['johannschopplich.helpers.meta.defaults' => ['canonical' => '/en/about']],
+        ]);
+
+        $this->assertStringContainsString('hreflang="x-default"', (new PageMeta($app->page('about')))->alternates());
+    }
+
+    #[Test]
+    public function alternates_renders_nothing_with_a_relative_canonical_to_a_page_in_another_language(): void
+    {
+        $app = $this->multilangApp([
+            'options' => ['johannschopplich.helpers.meta.defaults' => ['canonical' => '/about']],
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true, 'locale' => 'en_US.UTF-8', 'url' => '/'],
+                ['code' => 'de', 'name' => 'Deutsch', 'locale' => 'de_DE.UTF-8'],
+            ],
+        ]);
+        $app->setCurrentLanguage('de');
+        $meta = new PageMeta($app->page('about'));
+
+        $this->assertStringContainsString('href="https://example.com/about" rel="canonical"', $meta->robots());
+        $this->assertSame('', $meta->alternates());
     }
 
     #[Test]
