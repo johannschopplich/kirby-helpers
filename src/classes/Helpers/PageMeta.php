@@ -127,8 +127,31 @@ final class PageMeta
 
         $tags[] = Html::tag('link', null, [
             'rel' => 'canonical',
-            'href' => $canonical->or($this->page->url())->value(),
+            'href' => $canonical->or($this->page->url($this->urlOptions()))->value(),
         ]);
+
+        return implode(PHP_EOL, $tags) . PHP_EOL;
+    }
+
+    public function alternates(): string
+    {
+        $alternates = PageLanguages::alternates($this->page, $this->urlOptions());
+        $languageCode = $this->page->kirby()->languageCode();
+
+        // A page in an excluded or untranslated language belongs to no language set of its own.
+        if ($languageCode === null || !isset($alternates[$languageCode])) {
+            return '';
+        }
+
+        $tags = [];
+
+        foreach ($alternates as $hreflang => $url) {
+            $tags[] = Html::tag('link', null, [
+                'rel' => 'alternate',
+                'hreflang' => $hreflang,
+                'href' => $url,
+            ]);
+        }
 
         return implode(PHP_EOL, $tags) . PHP_EOL;
     }
@@ -149,8 +172,9 @@ final class PageMeta
         $thumbnail = $this->get('thumbnail')->toFile();
 
         $opengraph['site_name'] ??= $this->page->site()->title()->value();
-        $opengraph['url'] ??= $this->page->url();
+        $opengraph['url'] ??= $this->page->url($this->urlOptions());
         $opengraph['type'] ??= 'website';
+
         $opengraph['title'] ??= $this->page->customTitle()->or($this->page->title())->value();
 
         $twitter['card'] ??= 'summary_large_image';
@@ -256,6 +280,16 @@ final class PageMeta
             'title' => $this->page->site()->title(),
             'href' => Url::to('open-search.xml'),
         ]) . PHP_EOL;
+    }
+
+    /**
+     * Returns URL options carrying the `params` meta value, such as a
+     * listing's page number, into every URL of the page itself.
+     */
+    private function urlOptions(): array|null
+    {
+        $params = $this->get('params', false)->value();
+        return is_array($params) && $params !== [] ? ['params' => $params] : null;
     }
 
     /**

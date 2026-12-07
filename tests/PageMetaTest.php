@@ -92,6 +92,40 @@ final class PageMetaTest extends TestCase
         return new PageMeta($kirby->page('test'));
     }
 
+    private function multilangApp(array $options = []): App
+    {
+        return $this->app(array_merge([
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true, 'locale' => 'en_US.UTF-8'],
+                ['code' => 'de', 'name' => 'Deutsch', 'locale' => 'de_DE.UTF-8'],
+            ],
+            'site' => [
+                'children' => [
+                    [
+                        'slug' => 'home',
+                        'translations' => [
+                            ['code' => 'en', 'content' => ['title' => 'Home']],
+                            ['code' => 'de', 'content' => ['title' => 'Startseite']],
+                        ],
+                    ],
+                    [
+                        'slug' => 'about',
+                        'translations' => [
+                            ['code' => 'en', 'content' => ['title' => 'About']],
+                            ['code' => 'de', 'content' => ['title' => 'Über uns'], 'slug' => 'ueber-uns'],
+                        ],
+                    ],
+                    [
+                        'slug' => 'only-english',
+                        'translations' => [
+                            ['code' => 'en', 'content' => ['title' => 'Only English']],
+                        ],
+                    ],
+                ],
+            ],
+        ], $options));
+    }
+
     #[Test]
     public function merges_page_metadata_over_defaults(): void
     {
@@ -320,6 +354,130 @@ final class PageMetaTest extends TestCase
         $html = $this->metaForTestPage(['canonical' => 'https://example.com/custom'])->robots();
 
         $this->assertStringContainsString('href="https://example.com/custom"', $html);
+    }
+
+    #[Test]
+    public function alternates_lists_every_translation_and_x_default(): void
+    {
+        $app = $this->multilangApp();
+        $app->setCurrentLanguage('de');
+        $html = (new PageMeta($app->page('about')))->alternates();
+
+        $this->assertStringContainsString('href="https://example.com/en/about" hreflang="en" rel="alternate"', $html);
+        $this->assertStringContainsString('href="https://example.com/de/ueber-uns" hreflang="de" rel="alternate"', $html);
+        $this->assertStringContainsString('href="https://example.com/en/about" hreflang="x-default" rel="alternate"', $html);
+    }
+
+    #[Test]
+    public function alternates_leaves_an_untranslated_language_out(): void
+    {
+        $html = (new PageMeta($this->multilangApp()->page('only-english')))->alternates();
+
+        $this->assertStringContainsString('hreflang="en"', $html);
+        $this->assertStringNotContainsString('hreflang="de"', $html);
+    }
+
+    #[Test]
+    public function alternates_points_x_default_of_the_home_page_at_the_site_root_with_languages_detect(): void
+    {
+        $app = $this->multilangApp(['options' => ['languages.detect' => true]]);
+        $homeHtml = (new PageMeta($app->page('home')))->alternates();
+        $aboutHtml = (new PageMeta($app->page('about')))->alternates();
+
+        $this->assertStringContainsString('href="https://example.com" hreflang="x-default" rel="alternate"', $homeHtml);
+        $this->assertStringContainsString('href="https://example.com/en" hreflang="en" rel="alternate"', $homeHtml);
+        $this->assertStringContainsString('href="https://example.com/en/about" hreflang="x-default" rel="alternate"', $aboutHtml);
+    }
+
+    #[Test]
+    public function alternates_points_x_default_of_the_home_page_at_the_default_language_with_params_and_languages_detect(): void
+    {
+        $app = $this->multilangApp([
+            'options' => [
+                'languages.detect' => true,
+                'johannschopplich.helpers.meta.defaults' => ['params' => ['page' => 2]],
+            ],
+        ]);
+        $html = (new PageMeta($app->page('home')))->alternates();
+
+        $this->assertStringContainsString('href="https://example.com/en/page:2" hreflang="x-default" rel="alternate"', $html);
+    }
+
+    #[Test]
+    public function alternates_points_x_default_at_the_default_language_when_another_language_owns_the_site_root(): void
+    {
+        $app = $this->multilangApp([
+            'options' => ['languages.detect' => true],
+            'languages' => [
+                ['code' => 'de', 'name' => 'Deutsch', 'default' => true, 'locale' => 'de_DE.UTF-8', 'url' => 'https://example.de'],
+                ['code' => 'en', 'name' => 'English', 'locale' => 'en_US.UTF-8', 'url' => 'https://example.com'],
+            ],
+        ]);
+        $html = (new PageMeta($app->page('home')))->alternates();
+
+        $this->assertStringContainsString('href="https://example.de" hreflang="x-default" rel="alternate"', $html);
+    }
+
+    #[Test]
+    public function alternates_points_x_default_at_the_default_language_when_no_language_owns_the_site_root(): void
+    {
+        $app = $this->multilangApp([
+            'options' => ['languages.detect' => true],
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true, 'locale' => 'en_US.UTF-8', 'url' => 'https://en.example.com'],
+                ['code' => 'de', 'name' => 'Deutsch', 'locale' => 'de_DE.UTF-8', 'url' => 'https://de.example.com'],
+            ],
+        ]);
+        $html = (new PageMeta($app->page('home')))->alternates();
+
+        $this->assertStringContainsString('href="https://en.example.com" hreflang="x-default" rel="alternate"', $html);
+    }
+
+    #[Test]
+    public function alternates_points_x_default_at_the_default_language_without_languages_detect(): void
+    {
+        $html = (new PageMeta($this->multilangApp()->page('home')))->alternates();
+
+        $this->assertStringContainsString('href="https://example.com/en" hreflang="x-default" rel="alternate"', $html);
+    }
+
+    #[Test]
+    public function alternates_renders_nothing_in_an_excluded_language(): void
+    {
+        $app = $this->multilangApp([
+            'options' => ['johannschopplich.helpers.sitemap.exclude.languages' => ['de']],
+        ]);
+        $app->setCurrentLanguage('de');
+
+        $this->assertSame('', (new PageMeta($app->page('about')))->alternates());
+    }
+
+    #[Test]
+    public function alternates_renders_nothing_in_an_untranslated_language(): void
+    {
+        $app = $this->multilangApp();
+        $app->setCurrentLanguage('de');
+
+        $this->assertSame('', (new PageMeta($app->page('only-english')))->alternates());
+    }
+
+    #[Test]
+    public function alternates_renders_nothing_on_a_single_language_site(): void
+    {
+        $this->assertSame('', $this->metaForTestPage([])->alternates());
+    }
+
+    #[Test]
+    public function the_params_value_stays_in_the_canonical_og_url_and_alternates(): void
+    {
+        $app = $this->multilangApp([
+            'options' => ['johannschopplich.helpers.meta.defaults' => ['params' => ['page' => 3]]],
+        ]);
+        $meta = new PageMeta($app->page('about'));
+
+        $this->assertStringContainsString('href="https://example.com/en/about/page:3" rel="canonical"', $meta->robots());
+        $this->assertStringContainsString('content="https://example.com/en/about/page:3" property="og:url"', $meta->social());
+        $this->assertStringContainsString('href="https://example.com/de/ueber-uns/page:3" hreflang="de"', $meta->alternates());
     }
 
     #[Test]
