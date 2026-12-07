@@ -295,6 +295,24 @@ final class SiteMetaTest extends TestCase
     }
 
     #[Test]
+    public function sitemap_maps_a_language_code_to_its_hreflang_option_value(): void
+    {
+        $this->app([
+            'options' => ['johannschopplich.helpers.hreflang' => ['jp' => 'ja']],
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true, 'locale' => 'en_US.UTF-8'],
+                ['code' => 'jp', 'name' => '日本語', 'locale' => 'ja_JP.UTF-8'],
+            ],
+            'site' => [
+                'children' => [['slug' => 'about']],
+            ],
+        ]);
+        $body = SiteMeta::sitemap()->body();
+
+        $this->assertStringContainsString('hreflang="ja" href="https://example.com/jp/about"', $body);
+    }
+
+    #[Test]
     public function sitemap_leaves_an_untranslated_language_out_of_the_alternates(): void
     {
         $this->app([

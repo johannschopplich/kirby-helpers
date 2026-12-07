@@ -146,10 +146,10 @@ final class PageMeta
 
         $tags = [];
 
-        foreach ($alternates as $hreflang => $url) {
+        foreach ($alternates as $alternateCode => $url) {
             $tags[] = Html::tag('link', null, [
                 'rel' => 'alternate',
-                'hreflang' => $hreflang,
+                'hreflang' => PageLanguages::hreflang($alternateCode),
                 'href' => $url,
             ]);
         }

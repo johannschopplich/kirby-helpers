@@ -44,6 +44,12 @@ final readonly class PageLanguages
         );
     }
 
+    /** A Kirby language code such as `jp` need not be a valid `hreflang` value. */
+    public static function hreflang(string $languageCode): string
+    {
+        return App::instance()->option('johannschopplich.helpers.hreflang', [])[$languageCode] ?? $languageCode;
+    }
+
     /**
      * @return array<string, string>
      */

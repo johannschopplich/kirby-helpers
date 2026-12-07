@@ -67,8 +67,8 @@ final class SiteMeta
                     if ($kirby->multilang()) {
                         $alternateUrls = PageLanguages::alternates($page);
 
-                        foreach ($alternateUrls as $hreflang => $url) {
-                            $alternates[] = '  <xhtml:link rel="alternate" hreflang="' . $hreflang . '" href="' . Xml::encode($url) . '" />';
+                        foreach ($alternateUrls as $alternateCode => $url) {
+                            $alternates[] = '  <xhtml:link rel="alternate" hreflang="' . Xml::encode(PageLanguages::hreflang($alternateCode)) . '" href="' . Xml::encode($url) . '" />';
                         }
 
                         // Google expects every language version as an entry of its own, each with the full set of alternates.

@@ -472,6 +472,16 @@ final class PageMetaTest extends TestCase
     }
 
     #[Test]
+    public function alternates_maps_a_language_code_to_its_hreflang_option_value(): void
+    {
+        $app = $this->multilangApp(['options' => ['johannschopplich.helpers.hreflang' => ['de' => 'de-ch']]]);
+        $html = (new PageMeta($app->page('about')))->alternates();
+
+        $this->assertStringContainsString('href="https://example.com/de/ueber-uns" hreflang="de-ch" rel="alternate"', $html);
+        $this->assertStringContainsString('href="https://example.com/en/about" hreflang="en" rel="alternate"', $html);
+    }
+
+    #[Test]
     public function alternates_renders_nothing_on_a_single_language_site(): void
     {
         $this->assertSame('', $this->metaForTestPage([])->alternates());
