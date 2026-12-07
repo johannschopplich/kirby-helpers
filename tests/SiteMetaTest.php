@@ -190,8 +190,8 @@ final class SiteMetaTest extends TestCase
         $this->assertStringContainsString('<loc>https://example.com/de/ueber-uns</loc>', $body);
 
         // Each entry carries the full set of alternates, its own URL included.
-        $this->assertSame(2, substr_count($body, 'hreflang="en-us" href="https://example.com/en/about"'));
-        $this->assertSame(2, substr_count($body, 'hreflang="de-de" href="https://example.com/de/ueber-uns"'));
+        $this->assertSame(2, substr_count($body, 'hreflang="en" href="https://example.com/en/about"'));
+        $this->assertSame(2, substr_count($body, 'hreflang="de" href="https://example.com/de/ueber-uns"'));
         $this->assertSame(2, substr_count($body, 'hreflang="x-default" href="https://example.com/en/about"'));
     }
 
@@ -271,7 +271,7 @@ final class SiteMetaTest extends TestCase
         ]);
         $body = SiteMeta::sitemap()->body();
 
-        $this->assertStringContainsString('hreflang="de-de" href="https://example.com/de/a&#38;b"', $body);
+        $this->assertStringContainsString('hreflang="de" href="https://example.com/de/a&#38;b"', $body);
         $this->assertStringContainsString('hreflang="x-default" href="https://example.com/en/a&#38;b"', $body);
     }
 
@@ -297,8 +297,8 @@ final class SiteMetaTest extends TestCase
 
         $body = SiteMeta::sitemap()->body();
 
-        $this->assertStringContainsString('hreflang="en-us"', $body);
-        $this->assertStringNotContainsString('hreflang="de-de"', $body);
+        $this->assertStringContainsString('hreflang="en"', $body);
+        $this->assertStringNotContainsString('hreflang="de"', $body);
     }
 
     /**
@@ -318,7 +318,7 @@ final class SiteMetaTest extends TestCase
             ],
         ]);
 
-        $this->assertStringContainsString('hreflang="de-de"', SiteMeta::sitemap()->body());
+        $this->assertStringContainsString('hreflang="de"', SiteMeta::sitemap()->body());
     }
 
     #[Test]
@@ -347,8 +347,8 @@ final class SiteMetaTest extends TestCase
         ]);
         $body = SiteMeta::sitemap()->body();
 
-        $this->assertStringContainsString('hreflang="en-us"', $body);
-        $this->assertStringNotContainsString('hreflang="de-de"', $body);
+        $this->assertStringContainsString('hreflang="en"', $body);
+        $this->assertStringNotContainsString('hreflang="de"', $body);
         $this->assertStringNotContainsString('<loc>https://example.com/de/about</loc>', $body);
     }
 
@@ -367,8 +367,8 @@ final class SiteMetaTest extends TestCase
         ]);
         $body = SiteMeta::sitemap()->body();
 
-        $this->assertStringContainsString('hreflang="en-us"', $body);
-        $this->assertStringNotContainsString('hreflang="de-de"', $body);
+        $this->assertStringContainsString('hreflang="en"', $body);
+        $this->assertStringNotContainsString('hreflang="de"', $body);
     }
 
     #[Test]

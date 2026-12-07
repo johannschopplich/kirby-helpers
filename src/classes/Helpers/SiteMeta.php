@@ -44,12 +44,6 @@ final class SiteMeta
                     $excludePages = $excludePages();
                 }
 
-                $excludeLanguages = $kirby->option('johannschopplich.helpers.sitemap.exclude.languages', []);
-
-                if ($excludeLanguages instanceof Closure) {
-                    $excludeLanguages = $excludeLanguages();
-                }
-
                 foreach ($kirby->site()->index() as $page) {
                     if (in_array($page->intendedTemplate()->name(), $excludeTemplates, true)) {
                         continue;
@@ -71,33 +65,14 @@ final class SiteMeta
                     $alternates = [];
 
                     if ($kirby->multilang()) {
-                        // Kirby renders a missing translation from the default language.
-                        $sitemapLanguages = $kirby->languages()->filter(
-                            fn ($language) => $page->translation($language->code())->exists()
-                        );
+                        $alternateUrls = PageLanguages::alternates($page);
 
-                        // A virtual page without content props exists in no language at all.
-                        if ($sitemapLanguages->isEmpty()) {
-                            $sitemapLanguages = $kirby->languages();
-                        }
-
-                        // An excluded default language stays listed, since its entry backs the `x-default` alternate.
-                        $sitemapLanguages = $sitemapLanguages->filter(
-                            fn ($language) => $language->isDefault() || !in_array($language->code(), $excludeLanguages, true)
-                        );
-
-                        foreach ($sitemapLanguages as $language) {
-                            $hreflang = Util::languageToHreflang($language);
-                            $alternates[] = '  <xhtml:link rel="alternate" hreflang="' . $hreflang . '" href="' . Xml::encode($page->url($language->code())) . '" />';
-                        }
-
-                        $defaultLanguageCode = $kirby->defaultLanguage()->code();
-                        if ($sitemapLanguages->has($defaultLanguageCode)) {
-                            $alternates[] = '  <xhtml:link rel="alternate" hreflang="x-default" href="' . Xml::encode($page->url($defaultLanguageCode)) . '" />';
+                        foreach ($alternateUrls as $hreflang => $url) {
+                            $alternates[] = '  <xhtml:link rel="alternate" hreflang="' . $hreflang . '" href="' . Xml::encode($url) . '" />';
                         }
 
                         // Google expects every language version as an entry of its own, each with the full set of alternates.
-                        $languageCodes = $sitemapLanguages->codes();
+                        $languageCodes = array_keys(array_diff_key($alternateUrls, ['x-default' => true]));
                     }
 
                     foreach ($languageCodes as $languageCode) {
