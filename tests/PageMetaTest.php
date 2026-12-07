@@ -481,6 +481,77 @@ final class PageMetaTest extends TestCase
     }
 
     #[Test]
+    public function social_renders_the_og_locale_of_the_current_language_and_its_alternates(): void
+    {
+        $app = $this->multilangApp();
+        $app->setCurrentLanguage('de');
+        $html = (new PageMeta($app->page('about')))->social();
+
+        $this->assertStringContainsString('content="de_DE" property="og:locale"', $html);
+        $this->assertStringContainsString('content="en_US" property="og:locale:alternate"', $html);
+    }
+
+    #[Test]
+    public function social_leaves_an_untranslated_language_out_of_the_og_locale_alternates(): void
+    {
+        $html = (new PageMeta($this->multilangApp()->page('only-english')))->social();
+
+        $this->assertStringContainsString('content="en_US" property="og:locale"', $html);
+        $this->assertStringNotContainsString('og:locale:alternate', $html);
+    }
+
+    #[Test]
+    public function social_renders_the_og_locale_from_the_locale_option_on_a_single_language_site(): void
+    {
+        $html = (new PageMeta($this->app(['options' => ['locale' => 'de_DE.utf8']])->page('test')))->social();
+
+        $this->assertStringContainsString('content="de_DE" property="og:locale"', $html);
+    }
+
+    #[Test]
+    public function social_renders_the_og_locale_of_the_default_language_in_an_untranslated_language(): void
+    {
+        $app = $this->multilangApp();
+        $app->setCurrentLanguage('de');
+        $html = (new PageMeta($app->page('only-english')))->social();
+
+        $this->assertStringContainsString('content="en_US" property="og:locale"', $html);
+        $this->assertStringNotContainsString('og:locale:alternate', $html);
+    }
+
+    #[Test]
+    public function social_leaves_out_the_og_locale_of_a_language_without_a_locale(): void
+    {
+        $app = $this->multilangApp([
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true, 'locale' => 'en_US.UTF-8'],
+                ['code' => 'de', 'name' => 'Deutsch'],
+            ],
+        ]);
+        $app->setCurrentLanguage('de');
+        $html = (new PageMeta($app->page('about')))->social();
+
+        $this->assertStringNotContainsString('property="og:locale"', $html);
+        $this->assertStringContainsString('content="en_US" property="og:locale:alternate"', $html);
+    }
+
+    #[Test]
+    public function social_reads_the_og_locale_from_a_locale_option_with_string_keys(): void
+    {
+        $html = (new PageMeta($this->app(['options' => ['locale' => ['LC_ALL' => 'de_DE.utf8']]])->page('test')))->social();
+
+        $this->assertStringContainsString('content="de_DE" property="og:locale"', $html);
+    }
+
+    #[Test]
+    public function social_leaves_out_the_og_locale_without_a_locale_option(): void
+    {
+        $html = (new PageMeta($this->app()->page('test')))->social();
+
+        $this->assertStringNotContainsString('og:locale', $html);
+    }
+
+    #[Test]
     public function social_renders_open_graph_tags(): void
     {
         $html = (new PageMeta($this->app()->page('test')))->social();

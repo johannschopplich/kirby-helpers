@@ -14,6 +14,19 @@ use Throwable;
 final class Util
 {
     /**
+     * Converts a locale to the `language_TERRITORY` form Open Graph expects,
+     * or returns `null` for a locale outside that form.
+     *
+     * @example `de_DE.utf8` → `de_DE`
+     */
+    public static function openGraphLocale(string|null $locale): string|null
+    {
+        $languageTerritory = str_replace('-', '_', preg_replace('/[.@].*$/', '', $locale ?? ''));
+
+        return preg_match('/^[a-z]{2,3}_[A-Z]{2}$/', $languageTerritory) === 1 ? $languageTerritory : null;
+    }
+
+    /**
      * Shortens a field to plain text. A value that decodes as a JSON list of
      * blocks or layout rows contributes its visible text blocks only; any
      * other value is read as HTML. The result is not escaped: run it through

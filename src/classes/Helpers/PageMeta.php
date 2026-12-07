@@ -10,6 +10,7 @@ use Kirby\Cms\Url;
 use Kirby\Content\Field;
 use Kirby\Toolkit\A;
 use Kirby\Toolkit\Html;
+use Kirby\Toolkit\Locale;
 
 final class PageMeta
 {
@@ -175,6 +176,16 @@ final class PageMeta
         $opengraph['url'] ??= $this->page->url($this->urlOptions());
         $opengraph['type'] ??= 'website';
 
+        if ($kirby->multilang()) {
+            $contentLanguage = PageLanguages::of($this->page)->get($kirby->languageCode()) ?? $kirby->defaultLanguage();
+
+            $opengraph['locale'] ??= Util::openGraphLocale($contentLanguage->locale(LC_ALL));
+            $opengraph['locale:alternate'] ??= PageLanguages::published($this->page)
+                ->filter(fn ($language) => $language->code() !== $contentLanguage->code())
+                ->values(fn ($language) => Util::openGraphLocale($language->locale(LC_ALL)));
+        } else {
+            $opengraph['locale'] ??= Util::openGraphLocale(Locale::normalize($kirby->option('locale', []))[LC_ALL] ?? null);
+        }
         $opengraph['title'] ??= $this->page->customTitle()->or($this->page->title())->value();
 
         $twitter['card'] ??= 'summary_large_image';

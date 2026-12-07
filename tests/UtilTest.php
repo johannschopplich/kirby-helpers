@@ -2,6 +2,7 @@
 
 declare(strict_types = 1);
 
+use JohannSchopplich\Helpers\Util;
 use Kirby\Cms\App;
 use Kirby\Cms\Page;
 use Kirby\Content\Field;
@@ -30,6 +31,42 @@ final class UtilTest extends TestCase
     private static function block(string $type, array $content, bool $isHidden = false): array
     {
         return ['id' => uniqid(), 'type' => $type, 'isHidden' => $isHidden, 'content' => $content];
+    }
+
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function localeCases(): array
+    {
+        return [
+            'no suffix' => ['en_US', 'en_US'],
+            'utf8 suffix' => ['de_DE.utf8', 'de_DE'],
+            'legacy charset suffix' => ['de_DE.ISO-8859-1', 'de_DE'],
+            'modifier suffix' => ['de_DE@euro', 'de_DE'],
+            'hyphen' => ['de-DE', 'de_DE'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('localeCases')]
+    public function open_graph_locale_converts_a_locale_to_the_open_graph_form(string $locale, string $expected): void
+    {
+        $this->assertSame($expected, Util::openGraphLocale($locale));
+    }
+
+    /** @return array<string, array{0: string|null}> */
+    public static function localesOutsideTheOpenGraphForm(): array
+    {
+        return [
+            'language only' => ['de'],
+            'lowercase territory' => ['en_us'],
+            'none' => [null],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('localesOutsideTheOpenGraphForm')]
+    public function open_graph_locale_returns_null_for_a_locale_outside_the_open_graph_form(string|null $locale): void
+    {
+        $this->assertNull(Util::openGraphLocale($locale));
     }
 
     #[Test]
