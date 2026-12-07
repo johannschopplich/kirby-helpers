@@ -164,7 +164,7 @@ final class SiteMetaTest extends TestCase
     }
 
     #[Test]
-    public function emits_hreflang_alternates_for_multilingual_sites(): void
+    public function sitemap_lists_every_language_version_as_its_own_entry(): void
     {
         $this->app([
             'languages' => [
@@ -175,10 +175,9 @@ final class SiteMetaTest extends TestCase
                 'children' => [
                     [
                         'slug' => 'about',
-                        // The sitemap lists an alternate only for a language the page is translated into.
                         'translations' => [
                             ['code' => 'en', 'content' => ['title' => 'About']],
-                            ['code' => 'de', 'content' => ['title' => 'Über uns']],
+                            ['code' => 'de', 'content' => ['title' => 'Über uns'], 'slug' => 'ueber-uns'],
                         ],
                     ],
                 ],
@@ -187,9 +186,75 @@ final class SiteMetaTest extends TestCase
         $body = SiteMeta::sitemap()->body();
 
         $this->assertStringContainsString('xmlns:xhtml="http://www.w3.org/1999/xhtml"', $body);
-        $this->assertStringContainsString('hreflang="en-us"', $body);
-        $this->assertStringContainsString('hreflang="de-de"', $body);
-        $this->assertStringContainsString('hreflang="x-default"', $body);
+        $this->assertStringContainsString('<loc>https://example.com/en/about</loc>', $body);
+        $this->assertStringContainsString('<loc>https://example.com/de/ueber-uns</loc>', $body);
+
+        // Each entry carries the full set of alternates, its own URL included.
+        $this->assertSame(2, substr_count($body, 'hreflang="en-us" href="https://example.com/en/about"'));
+        $this->assertSame(2, substr_count($body, 'hreflang="de-de" href="https://example.com/de/ueber-uns"'));
+        $this->assertSame(2, substr_count($body, 'hreflang="x-default" href="https://example.com/en/about"'));
+    }
+
+    #[Test]
+    public function sitemap_points_x_default_at_the_default_language_whatever_the_current_one(): void
+    {
+        $app = $this->app([
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true, 'locale' => 'en_US.UTF-8'],
+                ['code' => 'de', 'name' => 'Deutsch', 'locale' => 'de_DE.UTF-8'],
+            ],
+            'site' => [
+                'children' => [['slug' => 'about']],
+            ],
+        ]);
+        $app->setCurrentLanguage('de');
+
+        $this->assertStringContainsString('hreflang="x-default" href="https://example.com/en/about"', SiteMeta::sitemap()->body());
+    }
+
+    #[Test]
+    public function sitemap_leaves_x_default_out_when_the_default_language_has_no_content(): void
+    {
+        $this->app([
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true, 'locale' => 'en_US.UTF-8'],
+                ['code' => 'de', 'name' => 'Deutsch', 'locale' => 'de_DE.UTF-8'],
+            ],
+            'site' => [
+                'children' => [
+                    [
+                        'slug' => 'nur-deutsch',
+                        'translations' => [
+                            ['code' => 'de', 'content' => ['title' => 'Nur Deutsch']],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+        $body = SiteMeta::sitemap()->body();
+
+        $this->assertStringContainsString('<loc>https://example.com/de/nur-deutsch</loc>', $body);
+        $this->assertStringNotContainsString('<loc>https://example.com/en/nur-deutsch</loc>', $body);
+        $this->assertStringNotContainsString('hreflang="x-default"', $body);
+    }
+
+    #[Test]
+    public function sitemap_reads_lastmod_per_language(): void
+    {
+        $this->app([
+            'pageModels' => ['per-language-mod' => PageWithModifiedPerLanguage::class],
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true, 'locale' => 'en_US.UTF-8'],
+                ['code' => 'de', 'name' => 'Deutsch', 'locale' => 'de_DE.UTF-8'],
+            ],
+            'site' => [
+                'children' => [['slug' => 'about', 'template' => 'per-language-mod']],
+            ],
+        ]);
+        $body = SiteMeta::sitemap()->body();
+
+        $this->assertStringContainsString("<loc>https://example.com/en/about</loc>\n  <lastmod>2026-01-01</lastmod>", $body);
+        $this->assertStringContainsString("<loc>https://example.com/de/about</loc>\n  <lastmod>2026-02-02</lastmod>", $body);
     }
 
     #[Test]
@@ -284,6 +349,7 @@ final class SiteMetaTest extends TestCase
 
         $this->assertStringContainsString('hreflang="en-us"', $body);
         $this->assertStringNotContainsString('hreflang="de-de"', $body);
+        $this->assertStringNotContainsString('<loc>https://example.com/de/about</loc>', $body);
     }
 
     #[Test]
@@ -332,5 +398,17 @@ class PageWithoutModified extends Page
         string|null $languageCode = null
     ): int|string|false|null {
         return null;
+    }
+}
+
+class PageWithModifiedPerLanguage extends Page
+{
+    // Dates each language apart so the sitemap must read `<lastmod>` per language.
+    public function modified(
+        string|null $format = null,
+        string|null $handler = null,
+        string|null $languageCode = null
+    ): int|string|false|null {
+        return $languageCode === 'de' ? '2026-02-02' : '2026-01-01';
     }
 }

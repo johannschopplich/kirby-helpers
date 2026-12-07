@@ -65,21 +65,10 @@ final class SiteMeta
                     }
 
                     $meta = $page->meta();
-
-                    $lines[] = '<url>';
-                    $lines[] = '  <loc>' . Xml::encode($page->url()) . '</loc>';
-
-                    $lastmod = $page->modified('Y-m-d', 'date');
-                    if ($lastmod !== null) {
-                        $lines[] = '  <lastmod>' . $lastmod . '</lastmod>';
-                    }
-
-                    $lines[] = '  <priority>' . number_format($meta->priority(), 1, '.', '') . '</priority>';
-
+                    $priority = number_format($meta->priority(), 1, '.', '');
                     $changefreq = $meta->changefreq();
-                    if ($changefreq->isNotEmpty()) {
-                        $lines[] = '  <changefreq>' . Xml::encode($changefreq->value()) . '</changefreq>';
-                    }
+                    $languageCodes = [null];
+                    $alternates = [];
 
                     if ($kirby->multilang()) {
                         // Kirby renders a missing translation from the default language.
@@ -92,19 +81,43 @@ final class SiteMeta
                             $sitemapLanguages = $kirby->languages();
                         }
 
-                        // The entry's `<loc>` and `x-default` alternate are the default-language URL.
+                        // An excluded default language stays listed, since its entry backs the `x-default` alternate.
                         $sitemapLanguages = $sitemapLanguages->filter(
                             fn ($language) => $language->isDefault() || !in_array($language->code(), $excludeLanguages, true)
                         );
 
                         foreach ($sitemapLanguages as $language) {
                             $hreflang = Util::languageToHreflang($language);
-                            $lines[] = '  <xhtml:link rel="alternate" hreflang="' . $hreflang . '" href="' . Xml::encode($page->url($language->code())) . '" />';
+                            $alternates[] = '  <xhtml:link rel="alternate" hreflang="' . $hreflang . '" href="' . Xml::encode($page->url($language->code())) . '" />';
                         }
-                        $lines[] = '  <xhtml:link rel="alternate" hreflang="x-default" href="' . Xml::encode($page->url()) . '" />';
+
+                        $defaultLanguageCode = $kirby->defaultLanguage()->code();
+                        if ($sitemapLanguages->has($defaultLanguageCode)) {
+                            $alternates[] = '  <xhtml:link rel="alternate" hreflang="x-default" href="' . Xml::encode($page->url($defaultLanguageCode)) . '" />';
+                        }
+
+                        // Google expects every language version as an entry of its own, each with the full set of alternates.
+                        $languageCodes = $sitemapLanguages->codes();
                     }
 
-                    $lines[] = '</url>';
+                    foreach ($languageCodes as $languageCode) {
+                        $lines[] = '<url>';
+                        $lines[] = '  <loc>' . Xml::encode($page->url($languageCode)) . '</loc>';
+
+                        $lastmod = $page->modified('Y-m-d', 'date', $languageCode);
+                        if ($lastmod !== null) {
+                            $lines[] = '  <lastmod>' . $lastmod . '</lastmod>';
+                        }
+
+                        $lines[] = '  <priority>' . $priority . '</priority>';
+
+                        if ($changefreq->isNotEmpty()) {
+                            $lines[] = '  <changefreq>' . Xml::encode($changefreq->value()) . '</changefreq>';
+                        }
+
+                        array_push($lines, ...$alternates);
+                        $lines[] = '</url>';
+                    }
                 }
 
                 $lines[] = '</urlset>';
