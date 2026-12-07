@@ -72,31 +72,9 @@ final readonly class PageLanguages
         $defaultLanguage = $kirby->defaultLanguage();
 
         if ($languages->has($defaultLanguage->code())) {
-            // Google designed `x-default` for a home page that redirects by browser language, which only the bare site root does.
-            $alternates['x-default'] = $page->isHomePage() && $urlOptions === null && self::hasLanguageDetectingRoot()
-                ? $kirby->url()
-                : $alternates[$defaultLanguage->code()];
+            $alternates['x-default'] = $alternates[$defaultLanguage->code()];
         }
 
         return $alternates;
-    }
-
-    /** Mirrors the browser-language redirect of Kirby's `LanguageRoutes::home()`. */
-    private static function hasLanguageDetectingRoot(): bool
-    {
-        $kirby = App::instance();
-
-        if ($kirby->option('languages.detect') !== true) {
-            return false;
-        }
-
-        $rootLanguages = $kirby->languages()->filter('baseurl', $kirby->url());
-        $rootLanguage = match ($rootLanguages->count()) {
-            0 => null,
-            1 => $rootLanguages->first(),
-            default => $kirby->defaultLanguage(),
-        };
-
-        return $rootLanguage !== null && $kirby->url() !== $rootLanguage->url();
     }
 }
