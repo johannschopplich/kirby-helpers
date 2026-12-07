@@ -213,6 +213,25 @@ final class SiteMetaTest extends TestCase
     }
 
     #[Test]
+    public function sitemap_points_x_default_of_the_home_page_at_the_site_root_with_languages_detect(): void
+    {
+        $this->app([
+            'options' => ['languages.detect' => true],
+            'languages' => [
+                ['code' => 'en', 'name' => 'English', 'default' => true, 'locale' => 'en_US.UTF-8'],
+                ['code' => 'de', 'name' => 'Deutsch', 'locale' => 'de_DE.UTF-8'],
+            ],
+            'site' => [
+                'children' => [['slug' => 'home']],
+            ],
+        ]);
+        $body = SiteMeta::sitemap()->body();
+
+        $this->assertSame(2, substr_count($body, 'hreflang="x-default" href="https://example.com"'));
+        $this->assertStringContainsString('<loc>https://example.com/en</loc>', $body);
+    }
+
+    #[Test]
     public function sitemap_leaves_x_default_out_when_the_default_language_has_no_content(): void
     {
         $this->app([
