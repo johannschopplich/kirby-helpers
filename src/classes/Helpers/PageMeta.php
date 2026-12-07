@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace JohannSchopplich\Helpers;
 
 use Closure;
+use Kirby\Cms\Language;
 use Kirby\Cms\Page;
 use Kirby\Cms\Url;
 use Kirby\Content\Field;
@@ -128,7 +129,7 @@ final class PageMeta
 
         $tags[] = Html::tag('link', null, [
             'rel' => 'canonical',
-            'href' => $canonical->or($this->page->url($this->urlOptions()))->value(),
+            'href' => $canonical->or($this->contentUrl())->value(),
         ]);
 
         return implode(PHP_EOL, $tags) . PHP_EOL;
@@ -173,11 +174,11 @@ final class PageMeta
         $thumbnail = $this->get('thumbnail')->toFile();
 
         $opengraph['site_name'] ??= $this->page->site()->title()->value();
-        $opengraph['url'] ??= $this->page->url($this->urlOptions());
+        $opengraph['url'] ??= $this->contentUrl();
         $opengraph['type'] ??= 'website';
 
         if ($kirby->multilang()) {
-            $contentLanguage = PageLanguages::of($this->page)->get($kirby->languageCode()) ?? $kirby->defaultLanguage();
+            $contentLanguage = $this->contentLanguage();
 
             $opengraph['locale'] ??= Util::openGraphLocale($contentLanguage->locale(LC_ALL));
             $opengraph['locale:alternate'] ??= PageLanguages::published($this->page)
@@ -291,6 +292,22 @@ final class PageMeta
             'title' => $this->page->site()->title(),
             'href' => Url::to('open-search.xml'),
         ]) . PHP_EOL;
+    }
+
+    private function contentLanguage(): Language
+    {
+        $kirby = $this->page->kirby();
+
+        return PageLanguages::of($this->page)->get($kirby->languageCode()) ?? $kirby->defaultLanguage();
+    }
+
+    private function contentUrl(): string
+    {
+        $languageCode = $this->page->kirby()->multilang() ? $this->contentLanguage()->code() : null;
+        $url = $this->page->url($languageCode);
+        $urlOptions = $this->urlOptions();
+
+        return $urlOptions === null ? $url : Url::to($url, $urlOptions);
     }
 
     /**

@@ -468,6 +468,17 @@ final class PageMetaTest extends TestCase
     }
 
     #[Test]
+    public function an_untranslated_language_names_the_default_language_url_as_canonical_and_og_url(): void
+    {
+        $app = $this->multilangApp();
+        $app->setCurrentLanguage('de');
+        $meta = new PageMeta($app->page('only-english'));
+
+        $this->assertStringContainsString('href="https://example.com/en/only-english" rel="canonical"', $meta->robots());
+        $this->assertStringContainsString('content="https://example.com/en/only-english" property="og:url"', $meta->social());
+    }
+
+    #[Test]
     public function the_params_value_stays_in_the_canonical_og_url_and_alternates(): void
     {
         $app = $this->multilangApp([
