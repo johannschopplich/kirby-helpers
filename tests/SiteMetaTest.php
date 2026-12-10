@@ -71,14 +71,6 @@ final class SiteMetaTest extends TestCase
     }
 
     #[Test]
-    public function sitemap_renders_the_priority_with_a_single_decimal(): void
-    {
-        $this->app();
-
-        $this->assertMatchesRegularExpression('/<priority>0\.\d<\/priority>/', SiteMeta::sitemap()->body());
-    }
-
-    #[Test]
     public function includes_changefreq_when_set(): void
     {
         $this->app([

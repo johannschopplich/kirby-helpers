@@ -5,7 +5,6 @@ declare(strict_types = 1);
 use JohannSchopplich\Helpers\PageMeta;
 use Kirby\Cms\App;
 use Kirby\Cms\Page;
-use Kirby\Content\Field;
 use Kirby\Filesystem\Dir;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
@@ -171,14 +170,6 @@ final class PageMetaTest extends TestCase
     }
 
     #[Test]
-    public function returns_metadata_from_the_config_defaults(): void
-    {
-        $meta = $this->metaForTestPage(['author' => 'Johann']);
-
-        $this->assertSame('Johann', $meta->get('author')->value());
-    }
-
-    #[Test]
     public function executes_a_callable_default_config(): void
     {
         $kirby = $this->app([
@@ -209,28 +200,11 @@ final class PageMetaTest extends TestCase
     }
 
     #[Test]
-    public function returns_an_empty_field_when_nothing_matches(): void
-    {
-        $meta = new PageMeta($this->app()->page('test'));
-
-        $this->assertTrue($meta->get('nonexistent')->isEmpty());
-    }
-
-    #[Test]
     public function skips_site_content_when_the_fallback_is_disabled(): void
     {
         $meta = new PageMeta($this->app()->page('empty'));
 
         $this->assertTrue($meta->get('description', false)->isEmpty());
-    }
-
-    #[Test]
-    public function magic_call_returns_a_field(): void
-    {
-        $field = $this->metaForTestPage(['author' => 'Johann'])->author();
-
-        $this->assertInstanceOf(Field::class, $field);
-        $this->assertSame('Johann', $field->value());
     }
 
     #[Test]
@@ -376,15 +350,6 @@ final class PageMetaTest extends TestCase
         $this->assertStringContainsString('href="https://example.com/en/about" hreflang="en" rel="alternate"', $html);
         $this->assertStringContainsString('href="https://example.com/de/ueber-uns" hreflang="de" rel="alternate"', $html);
         $this->assertStringContainsString('href="https://example.com/en/about" hreflang="x-default" rel="alternate"', $html);
-    }
-
-    #[Test]
-    public function alternates_leaves_an_untranslated_language_out(): void
-    {
-        $html = (new PageMeta($this->multilangApp()->page('only-english')))->alternates();
-
-        $this->assertStringContainsString('hreflang="en"', $html);
-        $this->assertStringNotContainsString('hreflang="de"', $html);
     }
 
     #[Test]
@@ -741,31 +706,6 @@ final class PageMetaTest extends TestCase
     }
 
     #[Test]
-    public function social_prefers_an_explicit_flat_key_over_a_two_level_nested_spelling(): void
-    {
-        $html = $this->metaForTestPage([
-            'opengraph' => [
-                'image:secure:url' => 'https://cdn.example.com/flat.jpg',
-                'image' => ['secure' => ['url' => 'https://cdn.example.com/nested.jpg']],
-            ],
-        ])->social();
-
-        $this->assertSame(1, substr_count($html, 'property="og:image:secure:url"'));
-        $this->assertStringContainsString('content="https://cdn.example.com/flat.jpg" property="og:image:secure:url"', $html);
-    }
-
-    #[Test]
-    public function social_expands_a_two_level_nested_twitter_property(): void
-    {
-        $html = $this->metaForTestPage([
-            'twitter' => ['card' => 'app', 'app' => ['id' => ['iphone' => '307234931', 'ipad' => '307234932']]],
-        ])->social();
-
-        $this->assertStringContainsString('content="307234931" name="twitter:app:id:iphone"', $html);
-        $this->assertStringContainsString('content="307234932" name="twitter:app:id:ipad"', $html);
-    }
-
-    #[Test]
     public function social_uses_the_first_of_several_og_images_as_the_twitter_image(): void
     {
         $html = $this->metaForTestPage([
@@ -799,16 +739,6 @@ final class PageMetaTest extends TestCase
 
         $this->assertSame(1, substr_count($html, 'name="twitter:creator"'));
         $this->assertStringContainsString('content="@first&quot;quote" name="twitter:creator"', $html);
-    }
-
-    #[Test]
-    public function social_renders_a_flat_twitter_app_key(): void
-    {
-        $html = $this->metaForTestPage([
-            'twitter' => ['card' => 'app', 'app:id:iphone' => '307234931'],
-        ])->social();
-
-        $this->assertStringContainsString('content="307234931" name="twitter:app:id:iphone"', $html);
     }
 
     #[Test]

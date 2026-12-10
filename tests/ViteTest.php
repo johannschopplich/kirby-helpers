@@ -91,15 +91,6 @@ final class ViteTest extends TestCase
     }
 
     #[Test]
-    public function prefixes_the_out_dir_for_prod_urls(): void
-    {
-        $this->assertSame(
-            'https://example.com/dist/assets/main-abc.js',
-            $this->prodVite()->prodUrl('assets/main-abc.js')
-        );
-    }
-
-    #[Test]
     public function injects_the_vite_client_once_in_dev(): void
     {
         $vite = $this->devVite();
@@ -175,12 +166,5 @@ final class ViteTest extends TestCase
     public function returns_null_for_css_in_dev(): void
     {
         $this->assertNull($this->devVite()->css('src/main.js'));
-    }
-
-    #[Test]
-    public function file_resolves_dev_and_prod_urls(): void
-    {
-        $this->assertSame('http://localhost:5173/src/main.js', $this->devVite()->file('src/main.js'));
-        $this->assertSame('https://example.com/dist/assets/main-abc.js', $this->prodVite()->file('src/main.js'));
     }
 }

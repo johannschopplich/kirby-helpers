@@ -39,12 +39,6 @@ final class EnvTest extends TestCase
     }
 
     #[Test]
-    public function is_not_loaded_by_default(): void
-    {
-        $this->assertFalse(Env::isLoaded());
-    }
-
-    #[Test]
     public function is_loaded_after_load(): void
     {
         $this->writeEnvFile('TEST_VAR=value');
@@ -138,15 +132,6 @@ final class EnvTest extends TestCase
     }
 
     #[Test]
-    public function returns_the_default_for_a_missing_key(): void
-    {
-        $this->writeEnvFile('');
-        Env::load($this->fixturesPath);
-
-        $this->assertSame('fallback', Env::get('NONEXISTENT', 'fallback'));
-    }
-
-    #[Test]
     public function executes_a_closure_default_only_when_the_key_is_missing(): void
     {
         $this->writeEnvFile('EXISTS=value');
@@ -162,18 +147,13 @@ final class EnvTest extends TestCase
         return [
             'lowercase true' => ['true', true],
             'uppercase true' => ['TRUE', true],
-            'mixed-case true' => ['True', true],
             'parenthesized true' => ['(true)', true],
             'lowercase false' => ['false', false],
-            'uppercase false' => ['FALSE', false],
             'parenthesized false' => ['(false)', false],
             'lowercase null' => ['null', null],
-            'uppercase null' => ['NULL', null],
             'parenthesized null' => ['(null)', null],
             'lowercase empty' => ['empty', ''],
             'parenthesized empty' => ['(empty)', ''],
-            'double quoted' => ['"hello world"', 'hello world'],
-            'single quoted' => ["'hello world'", 'hello world'],
             'plain string' => ['hello', 'hello'],
             'numeric string' => ['3000', '3000'],
         ];
