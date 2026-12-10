@@ -527,6 +527,14 @@ final class PageMetaTest extends TestCase
     }
 
     #[Test]
+    public function social_falls_back_to_the_site_description(): void
+    {
+        $html = (new PageMeta($this->app()->page('empty')))->social();
+
+        $this->assertStringContainsString('content="Site description" name="description"', $html);
+    }
+
+    #[Test]
     public function social_falls_back_to_a_summary_card_without_an_image(): void
     {
         $html = (new PageMeta($this->app()->page('test')))->social();
