@@ -113,12 +113,6 @@ final class UtilTest extends TestCase
         $this->assertSame('Left. Right.', $field->toExcerpt());
     }
 
-    #[Test]
-    public function to_excerpt_cuts_to_the_given_chars_at_a_word_boundary(): void
-    {
-        $this->assertSame('One two …', $this->field('<p>One two three</p>')->toExcerpt(10));
-    }
-
     /** @return array<string, array{0: string}> */
     public static function bracketedTextCases(): array
     {

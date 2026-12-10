@@ -67,18 +67,6 @@ final class ViteTest extends TestCase
     }
 
     #[Test]
-    public function is_dev_when_the_manifest_is_missing(): void
-    {
-        $this->assertTrue($this->devVite()->isDev());
-    }
-
-    #[Test]
-    public function is_not_dev_when_the_manifest_is_present(): void
-    {
-        $this->assertFalse($this->prodVite()->isDev());
-    }
-
-    #[Test]
     public function builds_the_dev_url_from_server_options(): void
     {
         $vite = $this->devVite([

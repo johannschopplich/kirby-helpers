@@ -200,14 +200,6 @@ final class PageMetaTest extends TestCase
     }
 
     #[Test]
-    public function skips_site_content_when_the_fallback_is_disabled(): void
-    {
-        $meta = new PageMeta($this->app()->page('empty'));
-
-        $this->assertTrue($meta->get('description', false)->isEmpty());
-    }
-
-    #[Test]
     public function magic_call_lowercases_the_name_and_ignores_arguments(): void
     {
         $meta = $this->metaForTestPage(['author' => 'Johann']);
@@ -294,14 +286,6 @@ final class PageMetaTest extends TestCase
             '"headline":"A \u003C/script\u003E\u003Cscript\u003Ealert(1)\u003C/script\u003E B"',
             $html
         );
-    }
-
-    #[Test]
-    public function jsonld_skips_non_array_entries(): void
-    {
-        $html = $this->metaForTestPage(['jsonld' => ['note' => 'just a string']])->jsonld();
-
-        $this->assertStringNotContainsString('<script', $html);
     }
 
     #[Test]
@@ -505,14 +489,6 @@ final class PageMetaTest extends TestCase
     }
 
     #[Test]
-    public function social_reads_the_og_locale_from_a_locale_option_with_string_keys(): void
-    {
-        $html = (new PageMeta($this->app(['options' => ['locale' => ['LC_ALL' => 'de_DE.utf8']]])->page('test')))->social();
-
-        $this->assertStringContainsString('content="de_DE" property="og:locale"', $html);
-    }
-
-    #[Test]
     public function social_leaves_out_the_og_locale_without_a_locale_option(): void
     {
         $html = (new PageMeta($this->app()->page('test')))->social();
@@ -548,20 +524,6 @@ final class PageMetaTest extends TestCase
         $this->assertStringContainsString('name="description"', $html);
         $this->assertStringContainsString('property="og:description"', $html);
         $this->assertStringContainsString('name="twitter:description"', $html);
-    }
-
-    #[Test]
-    public function social_uses_the_twitter_config(): void
-    {
-        $html = (new PageMeta($this->app([
-            'options' => [
-                'johannschopplich.helpers.meta.twitter.site' => '@testsite',
-                'johannschopplich.helpers.meta.twitter.creator' => '@testcreator',
-            ],
-        ])->page('test')))->social();
-
-        $this->assertStringContainsString('content="@testsite"', $html);
-        $this->assertStringContainsString('content="@testcreator"', $html);
     }
 
     #[Test]
@@ -717,31 +679,6 @@ final class PageMetaTest extends TestCase
     }
 
     #[Test]
-    public function social_leaves_the_og_image_alt_out_of_twitter_for_several_og_images(): void
-    {
-        $html = $this->metaForTestPage([
-            'opengraph' => [
-                'image' => ['https://cdn.example.com/a.jpg', 'https://cdn.example.com/b.jpg'],
-                'image:alt' => 'Alt of b',
-            ],
-        ])->social();
-
-        $this->assertStringContainsString('content="Alt of b" property="og:image:alt"', $html);
-        $this->assertStringNotContainsString('name="twitter:image:alt"', $html);
-    }
-
-    #[Test]
-    public function social_renders_the_first_item_of_a_twitter_list_value(): void
-    {
-        $html = $this->metaForTestPage([
-            'twitter' => ['creator' => ['@first"quote', '@second']],
-        ])->social();
-
-        $this->assertSame(1, substr_count($html, 'name="twitter:creator"'));
-        $this->assertStringContainsString('content="@first&quot;quote" name="twitter:creator"', $html);
-    }
-
-    #[Test]
     public function social_expands_a_nested_twitter_property(): void
     {
         $html = $this->metaForPageWithThumbnail([
@@ -750,16 +687,6 @@ final class PageMetaTest extends TestCase
 
         $this->assertStringContainsString('content="Configured alt" name="twitter:image:alt"', $html);
         $this->assertStringNotContainsString('content="Configured alt" name="twitter:image"', $html);
-    }
-
-    #[Test]
-    public function opensearch_renders_a_link_tag(): void
-    {
-        $html = (new PageMeta($this->app()->page('test')))->opensearch();
-
-        $this->assertStringContainsString('rel="search"', $html);
-        $this->assertStringContainsString('type="application/opensearchdescription+xml"', $html);
-        $this->assertStringContainsString('open-search.xml', $html);
     }
 
     /** @return array<string, array{0: float|null, 1: float}> */

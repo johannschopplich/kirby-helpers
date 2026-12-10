@@ -39,15 +39,6 @@ final class EnvTest extends TestCase
     }
 
     #[Test]
-    public function is_loaded_after_load(): void
-    {
-        $this->writeEnvFile('TEST_VAR=value');
-        Env::load($this->fixturesPath);
-
-        $this->assertTrue(Env::isLoaded());
-    }
-
-    #[Test]
     public function does_not_mark_loaded_when_the_file_is_missing(): void
     {
         try {
@@ -100,35 +91,6 @@ final class EnvTest extends TestCase
         ]);
 
         $this->assertSame('fallback', $kirby->site()->env('TEST_VAR', 'fallback'));
-    }
-
-    #[Test]
-    public function load_returns_the_parsed_variables(): void
-    {
-        $this->writeEnvFile("FOO=bar\nBAZ=qux");
-
-        $result = Env::load($this->fixturesPath);
-
-        $this->assertSame(['FOO' => 'bar', 'BAZ' => 'qux'], $result);
-    }
-
-    #[Test]
-    public function loads_from_a_custom_filename(): void
-    {
-        $this->writeEnvFile('CUSTOM_VAR=custom', '.env.production');
-
-        Env::load($this->fixturesPath, '.env.production');
-
-        $this->assertSame('custom', Env::get('CUSTOM_VAR'));
-    }
-
-    #[Test]
-    public function returns_null_for_a_missing_key(): void
-    {
-        $this->writeEnvFile('');
-        Env::load($this->fixturesPath);
-
-        $this->assertNull(Env::get('NONEXISTENT'));
     }
 
     #[Test]

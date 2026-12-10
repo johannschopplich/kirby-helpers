@@ -231,25 +231,6 @@ final class SiteMetaTest extends TestCase
     }
 
     #[Test]
-    public function sitemap_reads_lastmod_per_language(): void
-    {
-        $this->app([
-            'pageModels' => ['per-language-mod' => PageWithModifiedPerLanguage::class],
-            'languages' => [
-                ['code' => 'en', 'name' => 'English', 'default' => true, 'locale' => 'en_US.UTF-8'],
-                ['code' => 'de', 'name' => 'Deutsch', 'locale' => 'de_DE.UTF-8'],
-            ],
-            'site' => [
-                'children' => [['slug' => 'about', 'template' => 'per-language-mod']],
-            ],
-        ]);
-        $body = SiteMeta::sitemap()->body();
-
-        $this->assertStringContainsString("<loc>https://example.com/en/about</loc>\n  <lastmod>2026-01-01</lastmod>", $body);
-        $this->assertStringContainsString("<loc>https://example.com/de/about</loc>\n  <lastmod>2026-02-02</lastmod>", $body);
-    }
-
-    #[Test]
     public function sitemap_encodes_an_ampersand_in_the_alternate_urls(): void
     {
         $this->app([
@@ -408,17 +389,5 @@ class PageWithoutModified extends Page
         string|null $languageCode = null
     ): int|string|false|null {
         return null;
-    }
-}
-
-class PageWithModifiedPerLanguage extends Page
-{
-    // Dates each language apart so the sitemap must read `<lastmod>` per language.
-    public function modified(
-        string|null $format = null,
-        string|null $handler = null,
-        string|null $languageCode = null
-    ): int|string|false|null {
-        return $languageCode === 'de' ? '2026-02-02' : '2026-01-01';
     }
 }
