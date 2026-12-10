@@ -136,6 +136,23 @@ final class SiteMetaTest extends TestCase
     }
 
     #[Test]
+    public function keeps_the_children_of_a_page_excluded_by_its_id(): void
+    {
+        $this->app([
+            'site' => [
+                'children' => [
+                    ['slug' => 'blog', 'template' => 'default', 'children' => [['slug' => 'post', 'template' => 'default']]],
+                ],
+            ],
+            'options' => ['johannschopplich.helpers.sitemap.exclude.pages' => ['blog']],
+        ]);
+        $body = SiteMeta::sitemap()->body();
+
+        $this->assertStringNotContainsString('<loc>https://example.com/blog</loc>', $body);
+        $this->assertStringContainsString('<loc>https://example.com/blog/post</loc>', $body);
+    }
+
+    #[Test]
     public function excludes_pages_via_the_blueprint_option(): void
     {
         $this->app([
