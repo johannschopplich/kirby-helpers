@@ -68,6 +68,31 @@ final class RedirectsTest extends TestCase
         $this->assertTrue($isTargetCalled);
     }
 
+    #[Test]
+    public function runs_a_rule_only_for_a_path_no_page_answers(): void
+    {
+        $matchedSlug = null;
+        $kirby = new App([
+            'roots' => ['index' => __DIR__],
+            'urls' => ['index' => 'https://example.com'],
+            'site' => ['children' => [['slug' => 'about']]],
+            'options' => [
+                'johannschopplich.helpers.redirects' => [
+                    'about' => fn () => throw new Exception('Redirected an existing page'),
+                    'blog/(:any)' => function (string $slug) use (&$matchedSlug) {
+                        $matchedSlug = $slug;
+                        return null;
+                    },
+                ],
+            ],
+        ]);
+
+        $kirby->call('about');
+        $kirby->call('blog/hello');
+
+        $this->assertSame('hello', $matchedSlug);
+    }
+
     /** @return array<string, array{0: class-string<Throwable>}> */
     public static function throwableClasses(): array
     {
