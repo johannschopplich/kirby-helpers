@@ -47,7 +47,7 @@ final class UtilTest extends TestCase
 
     #[Test]
     #[DataProvider('localeCases')]
-    public function open_graph_locale_converts_a_locale_to_the_open_graph_form(string $locale, string $expected): void
+    public function openGraphLocale_converts_a_locale_to_the_open_graph_form(string $locale, string $expected): void
     {
         $this->assertSame($expected, Util::openGraphLocale($locale));
     }
@@ -64,13 +64,13 @@ final class UtilTest extends TestCase
 
     #[Test]
     #[DataProvider('localesOutsideTheOpenGraphForm')]
-    public function open_graph_locale_returns_null_for_a_locale_outside_the_open_graph_form(string|null $locale): void
+    public function openGraphLocale_returns_null_for_a_locale_outside_the_open_graph_form(string|null $locale): void
     {
         $this->assertNull(Util::openGraphLocale($locale));
     }
 
     #[Test]
-    public function to_excerpt_separates_block_elements_and_line_breaks(): void
+    public function toExcerpt_separates_block_elements_and_line_breaks(): void
     {
         $field = $this->field('<p>One.</p><p>Two<br>three<br class="x">four.</p><div>Five.</div><div>Six.</div><hr>Seven.');
 
@@ -78,19 +78,19 @@ final class UtilTest extends TestCase
     }
 
     #[Test]
-    public function to_excerpt_decodes_entities_only_once(): void
+    public function toExcerpt_decodes_entities_only_once(): void
     {
         $this->assertSame("Tom & Jerry's &lt;b&gt;", $this->field('<p>Tom &amp; Jerry&#039;s &amp;lt;b&amp;gt;</p>')->toExcerpt());
     }
 
     #[Test]
-    public function to_excerpt_adds_no_space_between_a_closing_strong_and_a_comma(): void
+    public function toExcerpt_adds_no_space_between_a_closing_strong_and_a_comma(): void
     {
         $this->assertSame('A bold, word.', $this->field('<p>A <strong>bold</strong>, word.</p>')->toExcerpt());
     }
 
     #[Test]
-    public function to_excerpt_keeps_only_the_visible_text_blocks_of_a_blocks_field(): void
+    public function toExcerpt_keeps_only_the_visible_text_blocks_of_a_blocks_field(): void
     {
         $field = $this->field(json_encode([
             self::block('heading', ['level' => 'h2', 'text' => 'Heading']),
@@ -103,7 +103,7 @@ final class UtilTest extends TestCase
     }
 
     #[Test]
-    public function to_excerpt_keeps_the_text_blocks_of_every_layout_column(): void
+    public function toExcerpt_keeps_the_text_blocks_of_every_layout_column(): void
     {
         $column = fn (string $text) => ['id' => uniqid(), 'width' => '1/2', 'blocks' => [self::block('text', ['text' => "<p>{$text}</p>"])]];
         $field = $this->field(json_encode([
@@ -125,7 +125,7 @@ final class UtilTest extends TestCase
 
     #[Test]
     #[DataProvider('bracketedTextCases')]
-    public function to_excerpt_returns_text_starting_with_a_bracket_unchanged_unless_it_is_blocks_data(string $value): void
+    public function toExcerpt_returns_text_starting_with_a_bracket_unchanged_unless_it_is_blocks_data(string $value): void
     {
         $this->assertSame($value, $this->field($value)->toExcerpt());
     }
@@ -141,7 +141,7 @@ final class UtilTest extends TestCase
 
     #[Test]
     #[DataProvider('emptyCases')]
-    public function to_excerpt_returns_an_empty_string_for_an_empty_field(string $value): void
+    public function toExcerpt_returns_an_empty_string_for_an_empty_field(string $value): void
     {
         $this->assertSame('', $this->field($value)->toExcerpt());
     }

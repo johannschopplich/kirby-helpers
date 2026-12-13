@@ -67,7 +67,7 @@ final class ViteTest extends TestCase
     }
 
     #[Test]
-    public function builds_the_dev_url_from_server_options(): void
+    public function builds_the_devUrl_from_server_options(): void
     {
         $vite = $this->devVite([
             'johannschopplich.helpers.vite.server.host' => '0.0.0.0',
@@ -107,7 +107,7 @@ final class ViteTest extends TestCase
     }
 
     #[Test]
-    public function panel_js_skips_a_missing_entry_in_prod(): void
+    public function panelJs_skips_a_missing_entry_in_prod(): void
     {
         $this->assertSame(
             ['https://example.com/dist/assets/main-abc.js'],
