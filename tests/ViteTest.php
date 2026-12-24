@@ -151,8 +151,43 @@ final class ViteTest extends TestCase
     }
 
     #[Test]
-    public function returns_null_for_css_in_dev(): void
+    public function css_returns_null_for_a_script_entry_in_dev(): void
     {
         $this->assertNull($this->devVite()->css('src/main.js'));
+    }
+
+    #[Test]
+    public function css_links_a_stylesheet_entry_from_the_dev_server(): void
+    {
+        $this->assertSame(
+            '<link href="http://localhost:5173/src/main.scss" rel="stylesheet">',
+            $this->devVite()->css('src/main.scss')
+        );
+    }
+
+    #[Test]
+    public function css_links_the_built_file_of_a_stylesheet_entry_in_prod(): void
+    {
+        file_put_contents($this->prodRoot . '/dist/.vite/manifest.json', json_encode([
+            'src/main.css' => [
+                'file' => 'assets/main-def.css',
+                'src' => 'src/main.css',
+                'isEntry' => true,
+            ],
+        ]));
+
+        $this->assertSame(
+            '<link href="https://example.com/dist/assets/main-def.css" rel="stylesheet">',
+            $this->prodVite()->css('src/main.css')
+        );
+    }
+
+    #[Test]
+    public function panelCss_returns_the_dev_server_url_of_a_stylesheet_entry(): void
+    {
+        $this->assertSame(
+            ['http://localhost:5173/src/panel.css'],
+            $this->devVite()->panelCss(['src/panel.js', 'src/panel.css'])
+        );
     }
 }

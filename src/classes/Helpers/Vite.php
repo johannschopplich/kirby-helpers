@@ -18,6 +18,8 @@ final class Vite
     protected bool $hasInjectedClient = false;
 
     public const MANIFEST_FILE_NAME = 'manifest.json';
+    /** The stylesheet extensions that Vite compiles. */
+    protected const STYLESHEET_PATTERN = '/\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)$/';
     public array|null $manifest = null;
 
     public static function instance(): Vite
@@ -82,18 +84,9 @@ final class Vite
      */
     public function css(string $entry): string|null
     {
-        // In dev mode, CSS is injected by Vite through JS.
-        if ($this->isDev) {
-            return null;
-        }
+        $urls = $this->cssUrls($entry);
 
-        $cssFiles = $this->collectCss($entry);
-
-        if ($cssFiles === []) {
-            return null;
-        }
-
-        return Html::css(array_map($this->prodUrl(...), $cssFiles));
+        return $urls !== [] ? Html::css($urls) : null;
     }
 
     /**
@@ -159,20 +152,25 @@ final class Vite
      */
     public function panelCss(string|array $entries): array|null
     {
-        // In dev mode, CSS is injected by Vite through JS.
-        if ($this->isDev) {
-            return null;
-        }
-
         $urls = [];
 
         foreach (A::wrap($entries) as $entry) {
-            foreach ($this->collectCss($entry) as $cssFile) {
-                $urls[] = $this->prodUrl($cssFile);
-            }
+            $urls = [...$urls, ...$this->cssUrls($entry)];
         }
 
         return $urls !== [] ? $urls : null;
+    }
+
+    protected function cssUrls(string $entry): array
+    {
+        if ($this->isDev) {
+            // Vite injects the CSS of a script entry through JS.
+            return preg_match(self::STYLESHEET_PATTERN, $entry) === 1
+                ? [$this->devUrl($entry)]
+                : [];
+        }
+
+        return array_map($this->prodUrl(...), $this->collectCss($entry));
     }
 
     /**
@@ -194,6 +192,11 @@ final class Vite
         }
 
         $cssFiles = $manifestEntry['css'] ?? [];
+
+        // A stylesheet entry is built into a CSS file of its own.
+        if (str_ends_with($manifestEntry['file'] ?? '', '.css')) {
+            array_unshift($cssFiles, $manifestEntry['file']);
+        }
 
         foreach ($manifestEntry['imports'] ?? [] as $import) {
             $cssFiles = array_merge($cssFiles, $this->collectCss($import, $visitedEntries));
