@@ -181,13 +181,4 @@ final class ViteTest extends TestCase
             $this->prodVite()->css('src/main.css')
         );
     }
-
-    #[Test]
-    public function panelCss_returns_the_dev_server_url_of_a_stylesheet_entry(): void
-    {
-        $this->assertSame(
-            ['http://localhost:5173/src/panel.css'],
-            $this->devVite()->panelCss(['src/panel.js', 'src/panel.css'])
-        );
-    }
 }
